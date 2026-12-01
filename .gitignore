@@ -1,0 +1,16 @@
+/var/
+/vendor/
+/build/
+/.env.local
+/.php-cs-fixer.php
+/compose.override.yaml
+/phpstan.neon
+/docker/data/
+/release-*.bundle
+/release-*-offline.tar
+/.agents/
+/.claude/
+/.cursor/
+/.idea/
+/skills.local.json
+/.context/

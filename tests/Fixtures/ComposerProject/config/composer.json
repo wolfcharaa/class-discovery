@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "classmap": [
+            "../src"
+        ],
+        "exclude-from-classmap": [
+            "../src/Excluded/"
+        ]
+    }
+}

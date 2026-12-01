@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "Wolfcharaa\\ClassDiscovery\\Tests\\Fixtures\\ComposerProject\\": "src/"
+        },
+        "exclude-from-classmap": [
+            "/src/Excluded/"
+        ]
+    }
+}

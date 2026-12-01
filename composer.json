@@ -1,0 +1,54 @@
+{
+    "name": "romanfedorskij/class-discovery",
+    "description": "Composer-aware PHP class discovery with typed listener targets and deterministic dispatch",
+    "license": "MIT",
+    "type": "library",
+    "authors": [{"name": "Roman Fedorskij", "email": "markaryanroma@mail.ru"}],
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "composer/class-map-generator": "^1.9",
+        "psr/container": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95.27",
+        "llm/skills": "^1.20",
+        "phpstan/phpstan": "^2.3.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpyh/coding-standard": "^2.6.3",
+        "rector/rector": "^2.7",
+        "testo/assert": "^0.1.18",
+        "testo/test": "^0.1.8",
+        "testo/testo": "^0.10.55"
+    },
+    "autoload": {"psr-4": {"Wolfcharaa\\ClassDiscovery\\": "src/"}},
+    "autoload-dev": {"psr-4": {"Wolfcharaa\\ClassDiscovery\\Tests\\": "tests/"}},
+    "config": {
+        "allow-plugins": {"llm/skills": true},
+        "lock": false,
+        "sort-packages": true
+    },
+    "extra": {"skills": {"source": "resources/skills"}},
+    "scripts": {
+        "test": "testo",
+        "test:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "testo --coverage --coverage-level=line --coverage-clover=build/coverage/clover.xml --coverage-cobertura=build/coverage/cobertura.xml --no-progress",
+            "@php tools/assert-coverage.php build/coverage/clover.xml 90"
+        ],
+        "analyse": "phpstan analyse --memory-limit=1G --no-progress --debug",
+        "cs:check": "php-cs-fixer fix --diff --dry-run --sequential",
+        "cs:fix": "php-cs-fixer fix --diff --sequential",
+        "rector:check": "rector process --dry-run --max-changes=999999",
+        "api:write": "php tools/generate-public-api.php --write",
+        "api:check": "php tools/generate-public-api.php --check",
+        "docs:check": "@php tools/docs-check.php",
+        "examples:check": "@php tools/examples-check.php",
+        "archive:check": "@php tools/archive-check.php",
+        "skills:check": [
+            "@composer skills:lint resources/skills/class-discovery-integration",
+            "@composer skills:validate"
+        ],
+        "check": ["@cs:check", "@rector:check", "@test", "@analyse", "@api:check", "@docs:check", "@examples:check", "@skills:check"]
+    }
+}

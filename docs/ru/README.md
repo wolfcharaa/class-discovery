@@ -1,0 +1,43 @@
+---
+doc_id: documentation.index
+contract_revision: 1
+---
+# Документация Class Discovery
+
+[English](../en/README.md) · [README пакета](../../README.ru.md)
+
+Class Discovery — самостоятельный Composer package. Он отвечает за explicit
+source collection, deterministic matching, безопасную загрузку и listener
+lifecycle. Host владеет container, domain registry, форматом compiled artifact,
+freshness policy, публикацией и deployment process.
+
+## Начало работы и выбор пути
+
+- Запустите кратчайший packaged bootstrap из [README пакета](../../README.ru.md).
+- До создания extension выберите `ComposerJsonSource`, `ExplicitRootSource` или
+  `ExplicitSymbolSource`.
+- Реализуйте [custom source](custom-sources.md), только если готовые sources не
+  могут представить существующий catalog.
+- Используйте [compiled listener](compiled-listeners.md), когда listener может
+  загрузить и проверить собственный результат без нового scan приложения.
+- При ошибке bootstrap обратитесь к [diagnostics и retry guidance](diagnostics.md).
+- Точные exported signatures находятся в общем
+  [generated public API](../reference/public-api.md).
+
+## Наблюдаемые примеры
+
+```bash
+php examples/basic/run.php
+php examples/custom-source/run.php
+php examples/compiled/run.php
+```
+
+Обе языковые версии используют одни examples. Команда
+`composer archive:check` также запускает их из Composer distribution archive.
+
+## Текущая release boundary
+
+Стабильный tag пока отсутствует. Документация описывает текущую development
+line, поэтому README использует local Composer path repository и не обещает
+установку с Packagist. Public symbols остаются pre-1.0; используйте только
+generated allowlist и не импортируйте types с `@internal`.

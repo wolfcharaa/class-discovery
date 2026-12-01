@@ -1,0 +1,13 @@
+{
+    "config": {
+        "vendor-dir": "packages/VendorIgnored"
+    },
+    "autoload": {
+        "classmap": [
+            "packages/*/src"
+        ],
+        "exclude-from-classmap": [
+            "/packages/*/src/Excluded/"
+        ]
+    }
+}
