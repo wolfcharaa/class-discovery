@@ -7,8 +7,8 @@ sources. Библиотека строит один детерминирован
 подходящие классы готовым listener objects, не превращая engine в service
 locator.
 
-Публичный API остаётся pre-1.0. Первая тестовая версия —
-`v1.0.0-alpha.1`; стабильный release ещё не опубликован.
+Публичный API остаётся pre-1.0. Текущая тестовая версия —
+`v1.0.0-alpha.2`; стабильный release ещё не опубликован.
 
 ## Когда библиотека подходит
 
@@ -40,18 +40,12 @@ application или listener.
 
 ## Установка alpha-версии
 
-Пакет пока не опубликован на Packagist. Добавьте его GitHub repository в root
-consumer и установите точную alpha-версию:
+Alpha-теги публикуются через Packagist. Укажите точную тестовую версию, чтобы
+Composer не выбрал другую pre-release автоматически:
 
 ```bash
-composer config repositories.class-discovery vcs https://github.com/wolfcharaa/class-discovery.git
-composer require romanfedorskij/class-discovery:1.0.0-alpha.1
+composer require romanfedorskij/class-discovery:1.0.0-alpha.2
 ```
-
-Composer repository declarations действуют только в root package: каждое
-приложение или отдельный checkout библиотеки, напрямую устанавливающий пакет,
-должен объявить VCS repository до появления registry release. Транзитивная
-dependency не может добавить этот repository своему consumer.
 
 В contributor checkout установите dependencies и запустите packaged example:
 
@@ -258,13 +252,19 @@ Source также может вызвать `autoload()` для точного s
 сканируйте unrelated packages и не работайте с container: после `collect()`
 engine закрывает collector и сам выполняет loading, validation и dispatch.
 
+Если integration adapter нужны дешёвые freshness inputs до discovery,
+реализуйте optional `DescribedDiscoverySource`. Built-in Composer и
+explicit-root sources уже возвращают opaque configuration fingerprint и
+canonical resources без cataloguing или загрузки declarations. Hashing policy,
+artifacts, locks и publication остаются ответственностью host.
+
 Полный [custom-source guide](docs/ru/custom-sources.md) показывает placement,
-composition, invocation, failures и verification. Shared example запускается
-из checkout или установленного package:
+composition, optional input descriptions, invocation, failures и verification.
+Shared example запускается из checkout или установленного package:
 
 ```bash
 php examples/custom-source/run.php
-# custom_source_candidates=1 matches=1 resources=1
+# custom_source_candidates=1 matches=1 resources=1 described_resources=1
 ```
 
 ## Lifecycle и failure boundary

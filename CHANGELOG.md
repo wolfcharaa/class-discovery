@@ -5,7 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0-alpha.2] - 2026-12-01
+
+### Added
+
+- Added the optional `DescribedDiscoverySource` contract and deterministic
+  `DiscoverySourceDescription`, allowing artifact-owning adapters to inspect
+  canonical freshness inputs without cataloguing or loading declarations.
+- Added cheap descriptions for `ComposerJsonSource` and `ExplicitRootSource`,
+  including configuration fingerprints which detect root ordering and newly
+  matched Composer wildcard roots.
 
 ## [1.0.0-alpha.1] - 2026-12-01
 

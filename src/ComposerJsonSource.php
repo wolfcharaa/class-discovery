@@ -18,11 +18,65 @@ use Wolfcharaa\ClassDiscovery\Internal\ClassMapScanner;
  * Nested symlink directories are deliberately not followed; an explicitly
  * selected symlink root resolves to its canonical target.
  */
-final readonly class ComposerJsonSource implements DiscoverySource
+final readonly class ComposerJsonSource implements DescribedDiscoverySource
 {
     public function __construct(private string $composerJsonPath) {}
 
     public function collect(SourceCollector $collector): void
+    {
+        $plan = $this->plan();
+        $result = ClassMapScanner::scan($plan['roots'], $plan['excludes']);
+
+        $collector->resource($plan['manifest']);
+        foreach ($plan['roots'] as $root) {
+            $collector->resource($root, is_dir($root));
+        }
+        foreach ($result['files'] as $file) {
+            $collector->resource($file);
+        }
+        foreach ($result['map'] as $symbol => $path) {
+            $path = SourceCollector::canonicalPath($path);
+            if (!$this->validPath($symbol, $path, $plan['psr4'], $plan['classmap'])) {
+                throw new \InvalidArgumentException('Declaration does not satisfy its production autoload mapping: ' . $symbol);
+            }
+            $collector->path($symbol, $path);
+        }
+    }
+
+    public function describe(): DiscoverySourceDescription
+    {
+        $plan = $this->plan();
+
+        return new DiscoverySourceDescription(
+            configurationFingerprint: hash('sha256', json_encode([
+                'schema' => 1,
+                'source' => self::class,
+                'manifest' => $plan['manifest'],
+                'psr4' => $plan['psr4'],
+                'classmap' => $plan['classmap'],
+                'roots' => $plan['roots'],
+                'excludes' => $plan['excludes'],
+            ], JSON_THROW_ON_ERROR)),
+            resources: [
+                new DiscoveryResource($plan['manifest'], false),
+                ...array_map(
+                    static fn(string $root): DiscoveryResource => new DiscoveryResource($root, is_dir($root)),
+                    $plan['roots'],
+                ),
+            ],
+        );
+    }
+
+    /**
+     * @return array{
+     *     manifest: string,
+     *     roots: non-empty-list<string>,
+     *     psr4: list<array{prefix: string, root: string}>,
+     *     classmap: list<string>,
+     *     excludes: non-empty-list<string>
+     * }
+     */
+    private function plan(): array
     {
         $manifest = SourceCollector::canonicalPath($this->composerJsonPath);
         if (!is_file($manifest) || !is_readable($manifest)) {
@@ -63,22 +117,14 @@ final readonly class ComposerJsonSource implements DiscoverySource
         }
         $excludes = $this->excludes($autoload['exclude-from-classmap'] ?? [], $base);
         $excludes[] = $vendorDirectory;
-        $result = ClassMapScanner::scan($roots, $excludes);
 
-        $collector->resource($manifest);
-        foreach ($roots as $root) {
-            $collector->resource($root, is_dir($root));
-        }
-        foreach ($result['files'] as $file) {
-            $collector->resource($file);
-        }
-        foreach ($result['map'] as $symbol => $path) {
-            $path = SourceCollector::canonicalPath($path);
-            if (!$this->validPath($symbol, $path, $psr4, $classmap)) {
-                throw new \InvalidArgumentException('Declaration does not satisfy its production autoload mapping: ' . $symbol);
-            }
-            $collector->path($symbol, $path);
-        }
+        return [
+            'manifest' => $manifest,
+            'roots' => $roots,
+            'psr4' => $psr4,
+            'classmap' => $classmap,
+            'excludes' => $excludes,
+        ];
     }
 
     /**

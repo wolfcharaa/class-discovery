@@ -7,8 +7,8 @@ sources. The package computes one deterministic match plan and passes matching
 classes to ready listener instances without making the engine a service
 locator.
 
-The public API remains pre-1.0. The first test release is
-`v1.0.0-alpha.1`; no stable release has been tagged.
+The public API remains pre-1.0. The current test release is
+`v1.0.0-alpha.2`; no stable release has been tagged.
 
 ## When it fits
 
@@ -39,18 +39,12 @@ listener.
 
 ## Install the alpha
 
-The package is not published on Packagist yet. Add its GitHub repository in the
-root consumer and require the exact alpha:
+The alpha tags are published through Packagist. Require the exact test version
+so Composer does not silently select a different pre-release:
 
 ```bash
-composer config repositories.class-discovery vcs https://github.com/wolfcharaa/class-discovery.git
-composer require romanfedorskij/class-discovery:1.0.0-alpha.1
+composer require romanfedorskij/class-discovery:1.0.0-alpha.2
 ```
-
-Composer repository declarations are root-only: every application or standalone
-library checkout that directly installs this package must declare the VCS
-repository until a registry release exists. A transitive dependency cannot add
-that repository for its consumer.
 
 For a contributor checkout, install dependencies and run the packaged example:
 
@@ -260,13 +254,20 @@ active autoloader. Do not retain the collector, load symbols, scan unrelated
 packages, or perform container work: the engine seals collection and owns
 loading, validation, and dispatch.
 
+When an integration adapter needs cheap freshness inputs before discovery,
+implement the optional `DescribedDiscoverySource`. Built-in Composer and
+explicit-root sources already expose an opaque configuration fingerprint plus
+canonical resources without cataloguing or loading declarations. The host
+still owns hashing policy, artifacts, locks, and publication.
+
 The complete [custom-source guide](docs/en/custom-sources.md) covers placement,
-composition, invocation, failure behavior, and verification. Its shared
-example is executable from a checkout or installed package:
+composition, optional input descriptions, invocation, failure behavior, and
+verification. Its shared example is executable from a checkout or installed
+package:
 
 ```bash
 php examples/custom-source/run.php
-# custom_source_candidates=1 matches=1 resources=1
+# custom_source_candidates=1 matches=1 resources=1 described_resources=1
 ```
 
 ## Lifecycle and failure boundary

@@ -38,6 +38,11 @@ or when a library replaces its own directory scanner with the shared engine.
 - Keep custom sources synchronous and declarative: call `path()`, `autoload()`,
   and `resource()` only inside `collect()`. Never retain the collector or load
   candidate symbols there.
+- When the host library owns a compiled artifact and must check freshness before
+  discovery, require a `DescribedDiscoverySource`. Use its opaque configuration
+  fingerprint and canonical resources as inputs to the host's policy; do not
+  call `collect()` merely to learn freshness inputs. Class Discovery does not
+  hash resource contents, lock rebuilds, or publish the host artifact.
 - Collect candidates in `listen()` and construct/publish the domain result in
   `finalize()`. Do not launch another filesystem or reflection scan.
 - Implement `CompiledListener` only when that listener can load and validate
@@ -60,4 +65,6 @@ For a compiled path, also prove a ready result prevents source iteration,
 missing/stale development state requests discovery, and invalid required
 production state fails before fallback. When using Composer classmap patterns,
 prove `*`, exclusions, configured `vendor-dir`, and any `../` paths used by the
-host manifest.
+host manifest. For a described source, prove that description does not
+catalogue duplicate or malformed declarations, configuration changes alter the
+fingerprint, and the host detects relevant file/directory changes itself.

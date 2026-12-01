@@ -17,7 +17,8 @@ policy, publication, and deployment process.
 - Choose `ComposerJsonSource`, `ExplicitRootSource`, or `ExplicitSymbolSource`
   before implementing an extension.
 - Implement a [custom source](custom-sources.md) only when those ready sources
-  cannot represent an existing catalog.
+  cannot represent an existing catalog; the same guide covers optional cheap
+  input descriptions for artifact-owning adapters.
 - Use a [compiled listener](compiled-listeners.md) when a listener can load and
   validate its own result without another application scan.
 - Read [combine listener targets](listener-targets.md) when one listener uses
@@ -39,7 +40,7 @@ the Composer distribution archive by `composer archive:check`.
 
 ## Current release boundary
 
-The first test release is `v1.0.0-alpha.1`; no stable tag or Packagist release
-exists yet. The package README gives an exact GitHub VCS installation path and
-explains Composer's root-only repository rule. Public symbols remain pre-1.0;
-use only the generated allowlist and avoid types marked `@internal`.
+The current Packagist test release is `v1.0.0-alpha.2`; no stable tag exists
+yet. The package README gives the exact alpha installation command. Public
+symbols remain pre-1.0; use only the generated allowlist and avoid types marked
+`@internal`.

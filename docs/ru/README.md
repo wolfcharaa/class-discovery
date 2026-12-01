@@ -17,7 +17,8 @@ freshness policy, публикацией и deployment process.
 - До создания extension выберите `ComposerJsonSource`, `ExplicitRootSource` или
   `ExplicitSymbolSource`.
 - Реализуйте [custom source](custom-sources.md), только если готовые sources не
-  могут представить существующий catalog.
+  могут представить существующий catalog; это же руководство описывает
+  optional дешёвое описание inputs для adapter-owned artifacts.
 - Используйте [compiled listener](compiled-listeners.md), когда listener может
   загрузить и проверить собственный результат без нового scan приложения.
 - Прочитайте [о комбинировании listener targets](listener-targets.md), когда
@@ -40,8 +41,7 @@ php examples/compiled/run.php
 
 ## Текущая release boundary
 
-Первая тестовая версия — `v1.0.0-alpha.1`; стабильный tag и Packagist release
-пока отсутствуют. README пакета содержит точный GitHub VCS installation path и
-объясняет root-only правило Composer repository. Public symbols остаются
-pre-1.0; используйте только generated allowlist и не импортируйте types с
-`@internal`.
+Текущая тестовая версия на Packagist — `v1.0.0-alpha.2`; стабильный tag пока
+отсутствует. README пакета содержит точную команду установки alpha. Public
+symbols остаются pre-1.0; используйте только generated allowlist и не
+импортируйте types с `@internal`.

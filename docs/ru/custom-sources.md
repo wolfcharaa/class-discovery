@@ -1,6 +1,6 @@
 ---
 doc_id: extension.custom-sources
-contract_revision: 2
+contract_revision: 3
 ---
 # Реализация custom discovery source
 
@@ -64,7 +64,7 @@ invocation и наблюдаемый результат:
 
 ```bash
 php examples/custom-source/run.php
-# custom_source_candidates=1 matches=1 resources=1
+# custom_source_candidates=1 matches=1 resources=1 described_resources=1
 ```
 
 После установки через Composer используйте:
@@ -89,6 +89,74 @@ object в `previous` и не копирует его message в public diagnosti
 `collect()`. Assert должен охватывать domain output, canonical report resources,
 duplicate/conflict behavior и отсутствие scan unrelated vendor packages. Правила
 исправления и retry приведены в [diagnostics](diagnostics.md).
+
+## Описание inputs для freshness check адаптера
+
+Обычному discovery достаточно `DiscoverySource`. Реализуйте
+`DescribedDiscoverySource`, когда integration adapter должен определить
+устаревание собственного artifact до затрат на class-map scan, загрузку и
+reflection. `ComposerJsonSource` и `ExplicitRootSource` уже реализуют этот
+необязательный контракт.
+
+`describe()` возвращает `DiscoverySourceDescription` с:
+
+- opaque configuration fingerprint, который меняется при изменении source
+  selection или порядка;
+- canonical, deduplicated и sorted files/directories, содержимое которых
+  adapter может fingerprint по собственной policy.
+
+Метод описывает inputs без cataloguing declarations. Он может прочитать свой
+manifest и разрешить explicit roots или globs. Он не должен строить class map,
+загружать symbols, проверять attributes или валидировать listener-owned
+artifact.
+
+```php
+use Wolfcharaa\ClassDiscovery\DescribedDiscoverySource;
+use Wolfcharaa\ClassDiscovery\DiscoveryResource;
+use Wolfcharaa\ClassDiscovery\DiscoverySourceDescription;
+use Wolfcharaa\ClassDiscovery\SourceCollector;
+
+final readonly class GeneratedCatalogSource implements DescribedDiscoverySource
+{
+    /** @param array<class-string, string> $catalog */
+    public function __construct(private array $catalog) {}
+
+    public function describe(): DiscoverySourceDescription
+    {
+        $entries = $this->catalog;
+        ksort($entries);
+
+        return new DiscoverySourceDescription(
+            configurationFingerprint: hash('sha256', json_encode($entries, JSON_THROW_ON_ERROR)),
+            resources: array_map(
+                static fn (string $file): DiscoveryResource => new DiscoveryResource($file, false),
+                array_values($entries),
+            ),
+        );
+    }
+
+    public function collect(SourceCollector $collector): void
+    {
+        foreach ($this->catalog as $class => $file) {
+            $collector->path($class, $file);
+            $collector->resource($file);
+        }
+    }
+}
+```
+
+Adapter или host вызывает `describe()` явно; `DiscoveryEngine::run()` его не
+вызывает. Поэтому исключение description относится к bootstrap boundary
+адаптера, а исключения из `collect()` по-прежнему становятся `CD010`. Class
+Discovery не сравнивает содержимое resources, не выбирает dev/prod policy, не
+сериализует artifact, не блокирует rebuild и не публикует result.
+
+Shared custom-source example выполняет оба пути:
+
+```bash
+php examples/custom-source/run.php
+# custom_source_candidates=1 matches=1 resources=1 described_resources=1
+```
 
 Не сохраняйте `SourceCollector`, не запускайте новый filesystem scan внутри
 listener и не используйте custom source как container/provider abstraction.

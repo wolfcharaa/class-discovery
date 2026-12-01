@@ -64,9 +64,18 @@ enum Wolfcharaa\ClassDiscovery\CompiledListenerState {
 ## `Wolfcharaa\ClassDiscovery\ComposerJsonSource`
 
 ```php
-final readonly class Wolfcharaa\ClassDiscovery\ComposerJsonSource implements Wolfcharaa\ClassDiscovery\DiscoverySource {
+final readonly class Wolfcharaa\ClassDiscovery\ComposerJsonSource implements Wolfcharaa\ClassDiscovery\DescribedDiscoverySource, Wolfcharaa\ClassDiscovery\DiscoverySource {
     public function __construct(string $composerJsonPath);
     public function collect(Wolfcharaa\ClassDiscovery\SourceCollector $collector): void;
+    public function describe(): Wolfcharaa\ClassDiscovery\DiscoverySourceDescription;
+}
+```
+
+## `Wolfcharaa\ClassDiscovery\DescribedDiscoverySource`
+
+```php
+interface Wolfcharaa\ClassDiscovery\DescribedDiscoverySource extends Wolfcharaa\ClassDiscovery\DiscoverySource {
+    function describe(): Wolfcharaa\ClassDiscovery\DiscoverySourceDescription;
 }
 ```
 
@@ -185,12 +194,23 @@ interface Wolfcharaa\ClassDiscovery\DiscoverySource {
 }
 ```
 
+## `Wolfcharaa\ClassDiscovery\DiscoverySourceDescription`
+
+```php
+final readonly class Wolfcharaa\ClassDiscovery\DiscoverySourceDescription {
+    public readonly string $configurationFingerprint;
+    public readonly array $resources;
+    public function __construct(string $configurationFingerprint, array $resources);
+}
+```
+
 ## `Wolfcharaa\ClassDiscovery\ExplicitRootSource`
 
 ```php
-final readonly class Wolfcharaa\ClassDiscovery\ExplicitRootSource implements Wolfcharaa\ClassDiscovery\DiscoverySource {
+final readonly class Wolfcharaa\ClassDiscovery\ExplicitRootSource implements Wolfcharaa\ClassDiscovery\DescribedDiscoverySource, Wolfcharaa\ClassDiscovery\DiscoverySource {
     public function __construct(array $roots);
     public function collect(Wolfcharaa\ClassDiscovery\SourceCollector $collector): void;
+    public function describe(): Wolfcharaa\ClassDiscovery\DiscoverySourceDescription;
 }
 ```
 
