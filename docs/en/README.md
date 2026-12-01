@@ -40,7 +40,6 @@ the Composer distribution archive by `composer archive:check`.
 
 ## Current release boundary
 
-The current Packagist test release is `v1.0.0-alpha.2`; no stable tag exists
-yet. The package README gives the exact alpha installation command. Public
-symbols remain pre-1.0; use only the generated allowlist and avoid types marked
-`@internal`.
+The current stable Packagist release is `v1.0.0`. The package README gives the
+supported `^1.0` installation command. The generated public API allowlist is
+the 1.0 compatibility boundary; avoid types marked `@internal`.

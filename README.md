@@ -7,8 +7,8 @@ sources. The package computes one deterministic match plan and passes matching
 classes to ready listener instances without making the engine a service
 locator.
 
-The public API remains pre-1.0. The current test release is
-`v1.0.0-alpha.2`; no stable release has been tagged.
+The documented public API is the stable 1.0 contract. The current release is
+`v1.0.0`.
 
 ## When it fits
 
@@ -37,13 +37,12 @@ listener.
 - `composer/class-map-generator` 1.9;
 - `psr/container` 1.x or 2.x.
 
-## Install the alpha
+## Install
 
-The alpha tags are published through Packagist. Require the exact test version
-so Composer does not silently select a different pre-release:
+The stable release is published through Packagist:
 
 ```bash
-composer require romanfedorskij/class-discovery:1.0.0-alpha.2
+composer require romanfedorskij/class-discovery:^1.0
 ```
 
 For a contributor checkout, install dependencies and run the packaged example:

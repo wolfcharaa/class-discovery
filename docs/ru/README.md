@@ -41,7 +41,6 @@ php examples/compiled/run.php
 
 ## Текущая release boundary
 
-Текущая тестовая версия на Packagist — `v1.0.0-alpha.2`; стабильный tag пока
-отсутствует. README пакета содержит точную команду установки alpha. Public
-symbols остаются pre-1.0; используйте только generated allowlist и не
-импортируйте types с `@internal`.
+Текущая стабильная версия на Packagist — `v1.0.0`. README пакета содержит
+поддерживаемую команду установки `^1.0`. Generated public API allowlist является
+границей совместимости 1.0; не импортируйте types с `@internal`.

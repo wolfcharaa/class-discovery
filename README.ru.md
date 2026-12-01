@@ -7,8 +7,8 @@ sources. Библиотека строит один детерминирован
 подходящие классы готовым listener objects, не превращая engine в service
 locator.
 
-Публичный API остаётся pre-1.0. Текущая тестовая версия —
-`v1.0.0-alpha.2`; стабильный release ещё не опубликован.
+Документированный публичный API является стабильным контрактом 1.0. Текущая
+версия — `v1.0.0`.
 
 ## Когда библиотека подходит
 
@@ -38,13 +38,12 @@ application или listener.
 - `composer/class-map-generator` 1.9;
 - `psr/container` 1.x или 2.x.
 
-## Установка alpha-версии
+## Установка
 
-Alpha-теги публикуются через Packagist. Укажите точную тестовую версию, чтобы
-Composer не выбрал другую pre-release автоматически:
+Стабильный release опубликован через Packagist:
 
 ```bash
-composer require romanfedorskij/class-discovery:1.0.0-alpha.2
+composer require romanfedorskij/class-discovery:^1.0
 ```
 
 В contributor checkout установите dependencies и запустите packaged example:

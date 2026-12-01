@@ -15,8 +15,9 @@ into the public diagnostic.
 
 Each `DiscoveryDiagnostic` identifies the stable `code`, lifecycle `phase`,
 safe `subjectKind`/`subject`, expected and actual values where relevant, source
-path, listener type/index, and protected cause class. The package is pre-1.0:
-the codes below are the current API, not a cross-major compatibility promise.
+path, listener type/index, and protected cause class. The codes below are part
+of the stable 1.x diagnostic contract; minor releases may add codes, but do not
+incompatibly change an existing code's meaning.
 A `DiscoveryFailed` constructed by consumer code is not trusted as a
 package-owned diagnostic. If a custom source or iterable throws one, the engine
 wraps it in the lifecycle code it controls (`CD010`, `CD011`, or `CD012`) and

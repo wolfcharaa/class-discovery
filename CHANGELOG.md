@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-01
+
+### Changed
+
+- Promoted the tested `1.0.0-alpha.2` contract to the first stable release
+  without public API changes. The release keeps discovery explicit and
+  framework-neutral while allowing artifact-owning adapters to perform cheap,
+  deterministic freshness checks.
+
 ## [1.0.0-alpha.2] - 2026-12-01
 
 ### Added

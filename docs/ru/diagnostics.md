@@ -15,8 +15,9 @@ secrets и не копируется в public diagnostic.
 
 Каждый `DiscoveryDiagnostic` содержит стабильный `code`, lifecycle `phase`,
 безопасные `subjectKind`/`subject`, expected/actual при наличии, source path,
-тип/индекс listener и class protected cause. Package остаётся pre-1.0: список
-ниже описывает текущий API, но не обещает cross-major compatibility.
+тип/индекс listener и class protected cause. Коды ниже входят в стабильный
+диагностический контракт 1.x: minor releases могут добавлять коды, но не меняют
+несовместимо смысл существующего кода.
 Созданный consumer-кодом `DiscoveryFailed` не считается package-owned
 diagnostic. Если custom source или iterable бросает его, engine оборачивает
 исключение в управляемый lifecycle code (`CD010`, `CD011` или `CD012`) и
