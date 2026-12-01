@@ -5,18 +5,36 @@ declare(strict_types=1);
 namespace Wolfcharaa\ClassDiscovery;
 
 /**
- * Immutable non-empty match set passed to one listener callback.
+ * Immutable non-empty set of every target match for one listener/class callback.
  *
  * Reflection attributes are not instantiated by the engine. A listener may
  * inspect names and arguments first and call `ReflectionAttribute::newInstance()`
  * only when its own domain registration requires an attribute object.
+ * `classAttributes()`, `methodAttributes()`, and `types()` let the listener
+ * impose a stricter combination such as class AND method matches.
  *
  * @implements \IteratorAggregate<int, DiscoveryMatch>
  */
 final readonly class MatchCollection implements \IteratorAggregate, \Countable
 {
     /** @param non-empty-list<DiscoveryMatch> $matches */
-    public function __construct(private array $matches) {}
+    public function __construct(private array $matches)
+    {
+        self::assertMatches($matches);
+    }
+
+    /** @param array<array-key, mixed> $matches */
+    private static function assertMatches(array $matches): void
+    {
+        if ($matches === [] || !array_is_list($matches)) {
+            throw new \InvalidArgumentException('MatchCollection requires a non-empty list of DiscoveryMatch instances.');
+        }
+        foreach ($matches as $match) {
+            if (!$match instanceof DiscoveryMatch) {
+                throw new \InvalidArgumentException('MatchCollection requires a non-empty list of DiscoveryMatch instances.');
+            }
+        }
+    }
 
     /** @return non-empty-list<DiscoveryMatch> */
     public function all(): array

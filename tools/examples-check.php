@@ -7,6 +7,7 @@ $examples = [
     'examples/basic/run.php' => 'Discovered ClassDiscoveryExample\ConsoleAction as console.action (1 match, 1 callback)',
     'examples/compiled/run.php' => 'build_discovery=1 runtime_ready=1 services=1',
     'examples/custom-source/run.php' => 'custom_source_candidates=1 matches=1 resources=1',
+    'examples/multiple-targets/run.php' => 'callbacks=2 matches=3 accepted=1',
 ];
 
 foreach ($examples as $path => $expected) {

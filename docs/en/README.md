@@ -1,6 +1,6 @@
 ---
 doc_id: documentation.index
-contract_revision: 1
+contract_revision: 3
 ---
 # Class Discovery documentation
 
@@ -20,6 +20,8 @@ policy, publication, and deployment process.
   cannot represent an existing catalog.
 - Use a [compiled listener](compiled-listeners.md) when a listener can load and
   validate its own result without another application scan.
+- Read [combine listener targets](listener-targets.md) when one listener uses
+  class, method, or type targets together or requires an AND condition.
 - Use [diagnostics and retry guidance](diagnostics.md) when bootstrap fails.
 - Look up exact exported signatures in the shared
   [generated public API](../reference/public-api.md).
@@ -37,7 +39,7 @@ the Composer distribution archive by `composer archive:check`.
 
 ## Current release boundary
 
-No stable tag exists yet. The documentation describes the current development
-line and the README therefore uses a local Composer path repository instead of
-claiming a Packagist installation path. Public symbols remain pre-1.0; use only
-the generated allowlist and avoid types marked `@internal`.
+The first test release is `v1.0.0-alpha.1`; no stable tag or Packagist release
+exists yet. The package README gives an exact GitHub VCS installation path and
+explains Composer's root-only repository rule. Public symbols remain pre-1.0;
+use only the generated allowlist and avoid types marked `@internal`.

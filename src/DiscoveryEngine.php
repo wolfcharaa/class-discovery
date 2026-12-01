@@ -73,9 +73,11 @@ final class DiscoveryEngine
         foreach ($sourceList as $index => $source) {
             try {
                 $source->collect($collector);
-            } catch (DiscoveryFailed $failure) {
-                throw $failure;
             } catch (\Throwable $cause) {
+                if ($cause instanceof DiscoveryFailed && $cause->isPackageOwned()) {
+                    throw $cause;
+                }
+
                 throw $this->failure(
                     'CD010',
                     DiscoveryPhase::SourceCollection,
@@ -203,9 +205,11 @@ final class DiscoveryEngine
             foreach ($sources as $source) {
                 $input[] = $source;
             }
-        } catch (DiscoveryFailed $failure) {
-            throw $failure;
         } catch (\Throwable $cause) {
+            if ($cause instanceof DiscoveryFailed && $cause->isPackageOwned()) {
+                throw $cause;
+            }
+
             throw $this->failure(
                 'CD011',
                 DiscoveryPhase::Configuration,
@@ -243,9 +247,11 @@ final class DiscoveryEngine
             foreach ($listeners as $listener) {
                 $input[] = $listener;
             }
-        } catch (DiscoveryFailed $failure) {
-            throw $failure;
         } catch (\Throwable $cause) {
+            if ($cause instanceof DiscoveryFailed && $cause->isPackageOwned()) {
+                throw $cause;
+            }
+
             throw $this->failure(
                 'CD012',
                 DiscoveryPhase::Configuration,
@@ -476,7 +482,7 @@ final class DiscoveryEngine
         ?string $actual = null,
         ?\Throwable $cause = null,
     ): DiscoveryFailed {
-        return new DiscoveryFailed([new DiscoveryDiagnostic(
+        return DiscoveryFailed::fromPackage([new DiscoveryDiagnostic(
             code: $code,
             phase: $phase,
             message: $message,

@@ -1,6 +1,6 @@
 ---
 doc_id: documentation.index
-contract_revision: 1
+contract_revision: 3
 ---
 # Документация Class Discovery
 
@@ -20,6 +20,9 @@ freshness policy, публикацией и deployment process.
   могут представить существующий catalog.
 - Используйте [compiled listener](compiled-listeners.md), когда listener может
   загрузить и проверить собственный результат без нового scan приложения.
+- Прочитайте [о комбинировании listener targets](listener-targets.md), когда
+  один listener использует вместе class, method или type targets либо требует
+  условие AND.
 - При ошибке bootstrap обратитесь к [diagnostics и retry guidance](diagnostics.md).
 - Точные exported signatures находятся в общем
   [generated public API](../reference/public-api.md).
@@ -37,7 +40,8 @@ php examples/compiled/run.php
 
 ## Текущая release boundary
 
-Стабильный tag пока отсутствует. Документация описывает текущую development
-line, поэтому README использует local Composer path repository и не обещает
-установку с Packagist. Public symbols остаются pre-1.0; используйте только
-generated allowlist и не импортируйте types с `@internal`.
+Первая тестовая версия — `v1.0.0-alpha.1`; стабильный tag и Packagist release
+пока отсутствуют. README пакета содержит точный GitHub VCS installation path и
+объясняет root-only правило Composer repository. Public symbols остаются
+pre-1.0; используйте только generated allowlist и не импортируйте types с
+`@internal`.

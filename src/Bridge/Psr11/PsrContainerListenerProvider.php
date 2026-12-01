@@ -25,7 +25,22 @@ final readonly class PsrContainerListenerProvider implements \IteratorAggregate
     public function __construct(
         private ContainerInterface $container,
         private array $listenerIds,
-    ) {}
+    ) {
+        self::assertListenerIds($listenerIds);
+    }
+
+    /** @param array<array-key, mixed> $listenerIds */
+    private static function assertListenerIds(array $listenerIds): void
+    {
+        if ($listenerIds === [] || !array_is_list($listenerIds)) {
+            throw new \InvalidArgumentException('PsrContainerListenerProvider requires a non-empty list of listener service IDs.');
+        }
+        foreach ($listenerIds as $listenerId) {
+            if (!\is_string($listenerId) || trim($listenerId) === '') {
+                throw new \InvalidArgumentException('PsrContainerListenerProvider requires a non-empty list of listener service IDs.');
+            }
+        }
+    }
 
     /** @return \Traversable<int, DiscoveryListener> */
     public function getIterator(): \Traversable
@@ -34,7 +49,7 @@ final readonly class PsrContainerListenerProvider implements \IteratorAggregate
             try {
                 $listener = $this->container->get($id);
             } catch (\Throwable $cause) {
-                throw new DiscoveryFailed([new DiscoveryDiagnostic(
+                throw DiscoveryFailed::fromPackage([new DiscoveryDiagnostic(
                     code: 'CD001',
                     phase: DiscoveryPhase::Configuration,
                     message: 'A configured listener service could not be resolved; fix its PSR-11 definition or dependencies before retrying discovery.',
@@ -47,7 +62,7 @@ final readonly class PsrContainerListenerProvider implements \IteratorAggregate
                 )], $cause);
             }
             if (!$listener instanceof DiscoveryListener) {
-                throw new DiscoveryFailed([new DiscoveryDiagnostic(
+                throw DiscoveryFailed::fromPackage([new DiscoveryDiagnostic(
                     code: 'CD002',
                     phase: DiscoveryPhase::Configuration,
                     message: 'A configured listener service must implement DiscoveryListener; correct the service binding before retrying discovery.',

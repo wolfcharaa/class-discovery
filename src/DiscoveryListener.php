@@ -9,10 +9,14 @@ namespace Wolfcharaa\ClassDiscovery;
  *
  * Implementations declare one or more repeatable `ClassAttributeTarget`,
  * `MethodAttributeTarget`, or `TypeTarget` attributes on the listener class.
- * The engine calls `listen()` once per matching class and calls `finalize()`
- * once after every delivery succeeds. A `CompiledListener` which prepares a
- * ready result is skipped for that run. Attribute matches remain reflection
- * metadata until the listener explicitly instantiates them.
+ * Targets combine with OR semantics for dispatch: if any target matches a
+ * class, the engine calls `listen()` once with every match produced by all of
+ * that listener's targets. A listener which requires several target groups at
+ * once applies that AND condition to `MatchCollection` before side effects.
+ * The engine calls `finalize()` once after every delivery succeeds. A
+ * `CompiledListener` which prepares a ready result is skipped for that run.
+ * Attribute matches remain reflection metadata until the listener explicitly
+ * instantiates them.
  */
 interface DiscoveryListener
 {

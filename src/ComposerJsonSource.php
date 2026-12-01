@@ -25,21 +25,25 @@ final readonly class ComposerJsonSource implements DiscoverySource
     public function collect(SourceCollector $collector): void
     {
         $manifest = SourceCollector::canonicalPath($this->composerJsonPath);
+        if (!is_file($manifest) || !is_readable($manifest)) {
+            throw new \InvalidArgumentException('Composer manifest is not readable: ' . $manifest);
+        }
         $json = file_get_contents($manifest);
         if ($json === false) {
             throw new \InvalidArgumentException('Composer manifest is not readable: ' . $manifest);
         }
-        $document = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        if (!\is_array($document) || array_is_list($document)) {
+        $document = json_decode($json, false, 512, JSON_THROW_ON_ERROR);
+        if (!$document instanceof \stdClass) {
             throw new \InvalidArgumentException('Composer manifest root must be an object: ' . $manifest);
         }
-        $autoload = $document['autoload'] ?? null;
-        if (!\is_array($autoload) || array_is_list($autoload)) {
+        $autoload = $document->autoload ?? null;
+        if (!$autoload instanceof \stdClass) {
             throw new \InvalidArgumentException('Composer production autoload must be an object.');
         }
+        $autoload = get_object_vars($autoload);
 
         $base = \dirname($manifest);
-        $psr4 = $this->psr4($autoload['psr-4'] ?? [], $base);
+        $psr4 = $this->psr4($autoload['psr-4'] ?? new \stdClass(), $base);
         $classmap = $this->classmap($autoload['classmap'] ?? [], $base);
         if ($psr4 === [] && $classmap === []) {
             throw new \InvalidArgumentException('Composer production autoload must contain psr-4 or classmap roots.');
@@ -82,11 +86,11 @@ final readonly class ComposerJsonSource implements DiscoverySource
      */
     private function psr4(mixed $value, string $base): array
     {
-        if (!\is_array($value) || ($value !== [] && array_is_list($value))) {
+        if (!$value instanceof \stdClass) {
             throw new \InvalidArgumentException('autoload.psr-4 must be an object.');
         }
         $mappings = [];
-        foreach ($value as $prefix => $paths) {
+        foreach (get_object_vars($value) as $prefix => $paths) {
             if (!\is_string($prefix) || ($prefix !== '' && !str_ends_with($prefix, '\\'))) {
                 throw new \InvalidArgumentException('Every PSR-4 prefix must be empty or end with a namespace separator.');
             }
@@ -160,11 +164,13 @@ final readonly class ComposerJsonSource implements DiscoverySource
         }, $patterns));
     }
 
-    /** @param array<mixed> $document */
-    private function vendorDirectory(array $document, string $base): string
+    private function vendorDirectory(\stdClass $document, string $base): string
     {
-        $config = $document['config'] ?? [];
-        $vendorDirectory = \is_array($config) ? ($config['vendor-dir'] ?? 'vendor') : 'vendor';
+        $config = $document->config ?? new \stdClass();
+        if (!$config instanceof \stdClass) {
+            throw new \InvalidArgumentException('Composer config must be an object when present.');
+        }
+        $vendorDirectory = $config->{'vendor-dir'} ?? 'vendor';
         if (!\is_string($vendorDirectory) || $vendorDirectory === '') {
             throw new \InvalidArgumentException('Composer config.vendor-dir must be a non-empty string when present.');
         }

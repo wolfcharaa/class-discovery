@@ -1,6 +1,6 @@
 ---
 doc_id: extension.custom-sources
-contract_revision: 1
+contract_revision: 2
 ---
 # Реализация custom discovery source
 
@@ -79,6 +79,11 @@ php vendor/romanfedorskij/class-discovery/examples/custom-source/run.php
 ошибка source iterable — `CD011`. Conflicting candidates дают `CD020`, неверный
 authoritative file — `CD021`. Все ошибки представлены `DiscoveryFailed`, при
 наличии сохраняют protected cause и останавливают работу до listener dispatch.
+
+Не бросайте созданный consumer-кодом `DiscoveryFailed` ради собственных stable
+codes. На source boundary он остаётся extension throwable: engine нормализует
+его в `CD010` (или `CD011` при materialization iterable), сохраняет тот же
+object в `previous` и не копирует его message в public diagnostic.
 
 Проверяйте custom source через `DiscoveryEngine::run()`, а не отдельный вызов
 `collect()`. Assert должен охватывать domain output, canonical report resources,

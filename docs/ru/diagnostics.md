@@ -1,6 +1,6 @@
 ---
 doc_id: reference.diagnostics
-contract_revision: 1
+contract_revision: 2
 ---
 # Diagnostics и retry boundary
 
@@ -14,9 +14,15 @@ context; при переводе исключения на framework или CLI 
 secrets и не копируется в public diagnostic.
 
 Каждый `DiscoveryDiagnostic` содержит стабильный `code`, lifecycle `phase`,
-безопасные `subjectType`/`subject`, expected/actual при наличии, source path,
+безопасные `subjectKind`/`subject`, expected/actual при наличии, source path,
 тип/индекс listener и class protected cause. Package остаётся pre-1.0: список
 ниже описывает текущий API, но не обещает cross-major compatibility.
+Созданный consumer-кодом `DiscoveryFailed` не считается package-owned
+diagnostic. Если custom source или iterable бросает его, engine оборачивает
+исключение в управляемый lifecycle code (`CD010`, `CD011` или `CD012`) и
+сохраняет тот же object в `previous`. Поэтому extension message не может обойти
+безопасную public boundary. Public constructor требует непустой список
+instances `DiscoveryDiagnostic`.
 
 ## Индекс кодов и исправлений
 

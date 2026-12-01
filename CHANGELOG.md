@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-alpha.1] - 2026-12-01
+
 ### Added
 
 - Deterministic discovery from Composer manifests, explicit roots, and exact
@@ -22,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   diagnostic paths.
 - GitHub Actions coverage and distribution jobs with a 90% line-coverage
   ratchet and clean archive-consumer replay.
+- Negative contract matrices for invalid listener targets, Composer manifests,
+  source catalogs, loading failures, public value objects, and extension-thrown
+  failures.
+- A bilingual multi-target listener guide and runnable example covering OR
+  dispatch, application-level AND filtering, and callback/match accounting.
 
 ### Changed
 
@@ -37,3 +44,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added safe compiled-listener preparation diagnostics (`CD013`) and report
   counters which distinguish ready listeners from listeners requiring
   discovery.
+- Enabled the full GitHub Actions workflow for version tags and upgraded
+  coverage artifact upload to the current action major.
+
+### Fixed
+
+- Normalize consumer-created `DiscoveryFailed` instances at extension
+  boundaries while retaining the original throwable as `previous`, so nested
+  messages cannot bypass package-controlled diagnostics.
+- Reject malformed `DiscoveryFailed`, `MatchCollection`, and PSR-11 provider
+  constructor input at runtime instead of allowing deferred type failures.
+- Reject malformed Composer object/list shapes and invalid `config` values
+  before scanning.
+- Prove that matching for every dispatchable class completes before the first
+  listener callback.

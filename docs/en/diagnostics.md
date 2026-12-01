@@ -1,6 +1,6 @@
 ---
 doc_id: reference.diagnostics
-contract_revision: 1
+contract_revision: 2
 ---
 # Diagnostics and retry boundary
 
@@ -14,9 +14,15 @@ Nested exception messages may contain application secrets and are not copied
 into the public diagnostic.
 
 Each `DiscoveryDiagnostic` identifies the stable `code`, lifecycle `phase`,
-safe `subjectType`/`subject`, expected and actual values where relevant, source
+safe `subjectKind`/`subject`, expected and actual values where relevant, source
 path, listener type/index, and protected cause class. The package is pre-1.0:
 the codes below are the current API, not a cross-major compatibility promise.
+A `DiscoveryFailed` constructed by consumer code is not trusted as a
+package-owned diagnostic. If a custom source or iterable throws one, the engine
+wraps it in the lifecycle code it controls (`CD010`, `CD011`, or `CD012`) and
+keeps that exact exception as `previous`. This prevents an extension message
+from bypassing the safe public boundary. The public constructor requires a
+non-empty list of `DiscoveryDiagnostic` instances.
 
 ## Code and correction index
 

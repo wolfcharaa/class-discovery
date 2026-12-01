@@ -138,6 +138,28 @@ final class RepeatedAttributeCandidate {}
 
 final class ZzzLoadedFromWrongFile {}
 
+interface PlanFailureAttributeContract {}
+
+#[ClassAttributeTarget(MessageMarker::class)]
+#[ClassAttributeTarget(PlanFailureAttributeContract::class, AttributeMatchMode::InstanceOf)]
+final class PlanBoundaryListener implements DiscoveryListener
+{
+    /** @var list<string> */
+    public array $classes = [];
+
+    public bool $finalized = false;
+
+    public function listen(DiscoveredClass $class, MatchCollection $matches): void
+    {
+        $this->classes[] = $class->name();
+    }
+
+    public function finalize(): void
+    {
+        $this->finalized = true;
+    }
+}
+
 final readonly class BrokenPlanSource implements DiscoverySource
 {
     public function collect(SourceCollector $collector): void
@@ -269,6 +291,60 @@ final class DiscoveryEngineTest
 
         Assert::same($caught instanceof DiscoveryFailed, true);
         Assert::same($caught->diagnostics()[0]->code, 'CD021');
+        Assert::same($listener->classes, []);
+        Assert::same($listener->finalized, false);
+    }
+
+    public function completesMatchingForEveryClassBeforeTheFirstCallback(): void
+    {
+        $directory = sys_get_temp_dir() . '/class-discovery-plan-' . bin2hex(random_bytes(8));
+        if (!mkdir($directory, 0o700) && !is_dir($directory)) {
+            throw new \RuntimeException('Could not create the plan failure fixture directory.');
+        }
+        $path = $directory . '/ZzzRuntimePlanFailureCandidate.php';
+        $fixture = <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Wolfcharaa\ClassDiscovery\Tests;
+
+            #[RuntimePlanExplodingAttribute]
+            final class ZzzRuntimePlanFailureCandidate {}
+            PHP;
+        if (file_put_contents($path, $fixture) === false) {
+            throw new \RuntimeException('Could not write the plan failure fixture.');
+        }
+        $autoloader = static function (string $class): void {
+            if ($class === 'Wolfcharaa\ClassDiscovery\Tests\RuntimePlanExplodingAttribute') {
+                throw new \RuntimeException('plan-matching-secret-token');
+            }
+        };
+        spl_autoload_register($autoloader, true, true);
+        $listener = new PlanBoundaryListener();
+        $caught = null;
+
+        try {
+            (new DiscoveryEngine())->run(
+                [new ExplicitRootSource([
+                    __DIR__ . '/Fixtures/AttributedCandidate.php',
+                    $path,
+                ])],
+                [$listener],
+            );
+        } catch (DiscoveryFailed $failure) {
+            $caught = $failure;
+        } finally {
+            spl_autoload_unregister($autoloader);
+            unlink($path);
+            rmdir($directory);
+        }
+
+        if (!$caught instanceof DiscoveryFailed) {
+            throw new \LogicException('Expected matching to fail while the complete plan is built.');
+        }
+        Assert::same($caught->diagnostics()[0]->code, 'CD030');
+        Assert::same($caught->getPrevious() instanceof \RuntimeException, true);
         Assert::same($listener->classes, []);
         Assert::same($listener->finalized, false);
     }

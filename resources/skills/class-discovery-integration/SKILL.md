@@ -28,6 +28,11 @@ or when a library replaces its own directory scanner with the shared engine.
   `Effective` explicitly for every method target. `Declared` keeps all
   visibilities declared by that class; `Effective` adds inherited public and
   protected methods but not inaccessible private parent methods.
+- Treat multiple targets on one listener as OR for dispatch. The engine invokes
+  that listener once per class with all of its matches. When the domain requires
+  class AND method (or another conjunction), check the relevant
+  `MatchCollection` filters before side effects; use separate listeners when
+  the target groups build independently owned results.
 - Treat class attributes as direct-only. `InstanceOf` describes the attribute
   type relationship, not inheritance of attributes from a parent class.
 - Keep custom sources synchronous and declarative: call `path()`, `autoload()`,

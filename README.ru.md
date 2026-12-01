@@ -7,7 +7,8 @@ sources. Библиотека строит один детерминирован
 подходящие классы готовым listener objects, не превращая engine в service
 locator.
 
-Публичный API пока развивается; стабильный release ещё не опубликован.
+Публичный API остаётся pre-1.0. Первая тестовая версия —
+`v1.0.0-alpha.1`; стабильный release ещё не опубликован.
 
 ## Когда библиотека подходит
 
@@ -37,23 +38,36 @@ application или listener.
 - `composer/class-map-generator` 1.9;
 - `psr/container` 1.x или 2.x.
 
-## Установка development-версии
+## Установка alpha-версии
 
-Registry release пока отсутствует. В checkout этого repository выполните:
+Пакет пока не опубликован на Packagist. Добавьте его GitHub repository в root
+consumer и установите точную alpha-версию:
+
+```bash
+composer config repositories.class-discovery vcs https://github.com/wolfcharaa/class-discovery.git
+composer require romanfedorskij/class-discovery:1.0.0-alpha.1
+```
+
+Composer repository declarations действуют только в root package: каждое
+приложение или отдельный checkout библиотеки, напрямую устанавливающий пакет,
+должен объявить VCS repository до появления registry release. Транзитивная
+dependency не может добавить этот repository своему consumer.
+
+В contributor checkout установите dependencies и запустите packaged example:
 
 ```bash
 composer install
 php examples/basic/run.php
 ```
 
-Ожидаемый результат:
+Ожидаемый результат example:
 
 ```text
 Discovered ClassDiscoveryExample\ConsoleAction as console.action (1 match, 1 callback)
 ```
 
-До появления tag отдельный local consumer может использовать Composer path
-repository, указывающий на этот checkout:
+Для локальной разработки с uncommitted changes отдельный consumer может вместо
+этого использовать Composer path repository, указывающий на checkout:
 
 ```bash
 composer config repositories.class-discovery path /absolute/path/to/class-discovery
@@ -190,6 +204,11 @@ directory symlinks не обходятся; передайте сам symlink к
 
 ## Matching semantics
 
+- Несколько targets одного listener используют OR-семантику для dispatch. Если
+  совпал хотя бы один target, listener получает один callback для class со
+  всеми class, method и type matches от всех своих targets. Если нужны
+  одновременно class AND method metadata, listener проверяет обе отфильтрованные
+  коллекции до выполнения side effects.
 - Class attributes берутся только с найденного class; PHP не наследует их от
   parent class.
 - `AttributeMatchMode::Exact` использует case-insensitive class identity PHP и
@@ -205,7 +224,9 @@ directory symlinks не обходятся; передайте сам symlink к
 Matches сохраняют порядок listener targets, canonical method order и native
 порядок repeated attributes. Matching возвращает `ReflectionAttribute`
 metadata и не создаёт application attributes; вызов `newInstance()` остаётся
-решением listener.
+решением listener. Руководство
+[по комбинированию listener targets](docs/ru/listener-targets.md) показывает OR,
+application-level AND, callback/report counts и runnable example.
 
 ## Расширение source collection
 

@@ -19,6 +19,8 @@ final readonly class DiscoveryReport
      * `sourceCount` is zero when every listener prepared a ready result and the
      * source iterable was not materialized. `readyListenerCount` and
      * `discoveryListenerCount` always partition `listenerCount`.
+     * `callbackCount` counts listener/class deliveries, while `matchCount`
+     * counts the individual target matches contained by those deliveries.
      *
      * @param list<DiscoveryResource> $resources
      */

@@ -1,6 +1,6 @@
 ---
 doc_id: extension.custom-sources
-contract_revision: 1
+contract_revision: 2
 ---
 # Implement a custom discovery source
 
@@ -78,6 +78,12 @@ An invalid source value fails as `CD003`; an exception from `collect()` becomes
 become `CD020`, and a wrong authoritative file becomes `CD021`. All failures are
 `DiscoveryFailed`, retain the protected cause when one exists, and stop before
 listener dispatch.
+
+Do not throw a consumer-constructed `DiscoveryFailed` to publish custom stable
+codes. At a source boundary it is still an extension throwable: the engine
+normalizes it to `CD010` (or `CD011` during iterable materialization), retains
+the exact object as `previous`, and does not copy its message into the public
+diagnostic.
 
 Verify a custom source through `DiscoveryEngine::run()`, not by invoking
 `collect()` alone. Assert the resulting domain output, canonical report

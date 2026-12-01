@@ -7,8 +7,8 @@ sources. The package computes one deterministic match plan and passes matching
 classes to ready listener instances without making the engine a service
 locator.
 
-The public API is under initial development and no stable release has been
-tagged.
+The public API remains pre-1.0. The first test release is
+`v1.0.0-alpha.1`; no stable release has been tagged.
 
 ## When it fits
 
@@ -37,23 +37,36 @@ listener.
 - `composer/class-map-generator` 1.9;
 - `psr/container` 1.x or 2.x.
 
-## Try the current development version
+## Install the alpha
 
-There is no registry release yet. From this repository checkout:
+The package is not published on Packagist yet. Add its GitHub repository in the
+root consumer and require the exact alpha:
+
+```bash
+composer config repositories.class-discovery vcs https://github.com/wolfcharaa/class-discovery.git
+composer require romanfedorskij/class-discovery:1.0.0-alpha.1
+```
+
+Composer repository declarations are root-only: every application or standalone
+library checkout that directly installs this package must declare the VCS
+repository until a registry release exists. A transitive dependency cannot add
+that repository for its consumer.
+
+For a contributor checkout, install dependencies and run the packaged example:
 
 ```bash
 composer install
 php examples/basic/run.php
 ```
 
-Expected output:
+Expected example output:
 
 ```text
 Discovered ClassDiscoveryExample\ConsoleAction as console.action (1 match, 1 callback)
 ```
 
-Until a tagged release exists, a separate local consumer can use a Composer
-`path` repository that points at this checkout:
+For local development against uncommitted changes, a separate consumer may use
+a Composer `path` repository instead:
 
 ```bash
 composer config repositories.class-discovery path /absolute/path/to/class-discovery
@@ -192,6 +205,11 @@ itself as an explicit root when that target is intentional.
 
 ## Matching semantics
 
+- Multiple targets on one listener use OR semantics for dispatch. If any target
+  matches, the listener receives one callback for that class with every class,
+  method, and type match produced by all of its targets. A listener that needs
+  class AND method metadata checks both filtered collections before performing
+  side effects.
 - Class attributes are direct attributes of the discovered class; PHP does not
   inherit them from a parent class.
 - `AttributeMatchMode::Exact` matches the named attribute class using PHP's
@@ -209,7 +227,8 @@ itself as an explicit root when that target is intentional.
 Matches keep listener-target order, canonical method order, and native repeated
 attribute order. Matching returns `ReflectionAttribute` metadata and never
 constructs application attributes; the listener decides whether and when to
-call `newInstance()`.
+call `newInstance()`. See [combine listener targets](docs/en/listener-targets.md)
+for OR, application-level AND, callback/report counts, and a runnable example.
 
 ## Extend source collection
 
